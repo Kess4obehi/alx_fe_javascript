@@ -15,7 +15,7 @@ const newCategoryInput = document.getElementById("newQuoteCategory");
 function showRandomQuote() {
   const randomIndex = Math.floor(Math.random() * quotes.length);
   const selected = quotes[randomIndex];
-  quoteDisplay.textContent = `"${selected.text}", ${selected.category}`;
+  quoteDisplay.innerHTML = `"${selected.text}", ${selected.category}`;
 }
 
 // Change message when button is clicked
