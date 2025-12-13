@@ -176,8 +176,8 @@ function syncQuotes(serverQuotes) {
 
   localStorage.setItem("quotes", JSON.stringify(quotes));
 
-  syncStatus.textContent =
-    "Quotes synced from server. Server data took precedence.";
+  syncStatus.textContent = "Quotes synced with server!";
+
 
   populateCategories();
   filterQuotes();
