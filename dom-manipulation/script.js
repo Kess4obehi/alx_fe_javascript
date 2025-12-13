@@ -137,3 +137,57 @@ document.addEventListener("DOMContentLoaded", () => {
   window.filterQuotes = filterQuotes;
   window.addQuote = addQuote;
 });
+
+/* ---------------- SERVER SYNC SIMULATION ---------------- */
+
+const syncBtn = document.getElementById("syncBtn");
+const syncStatus = document.getElementById("syncStatus");
+
+// Simulated server fetch (JSONPlaceholder)
+async function fetchServerQuotes() {
+  syncStatus.textContent = "Syncing with server...";
+
+  try {
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/posts?_limit=5"
+    );
+
+    const data = await response.json();
+
+    // Convert server posts → quotes format
+    const serverQuotes = data.map(post => ({
+      text: post.title,
+      category: "Server"
+    }));
+
+    resolveConflicts(serverQuotes);
+  } catch (error) {
+    syncStatus.textContent = "Server sync failed.";
+  }
+}
+
+/* ---------------- CONFLICT RESOLUTION ---------------- */
+
+function resolveConflicts(serverQuotes) {
+  const localQuotes = JSON.parse(localStorage.getItem("quotes")) || [];
+
+  // SIMPLE STRATEGY: SERVER WINS
+  const mergedQuotes = [...serverQuotes];
+
+  localStorage.setItem("quotes", JSON.stringify(mergedQuotes));
+  quotes = mergedQuotes;
+
+  syncStatus.textContent =
+    "Quotes updated from server (server data took precedence).";
+
+  populateCategories();
+  filterQuotes();
+}
+
+/* ---------------- PERIODIC SYNC ---------------- */
+
+// Auto-sync every 30 seconds
+setInterval(fetchServerQuotes, 30000);
+
+// Manual sync
+syncBtn.addEventListener("click", fetchServerQuotes);
