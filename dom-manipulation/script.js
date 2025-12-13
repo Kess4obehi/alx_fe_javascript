@@ -5,83 +5,81 @@ const quotes = [
   { text: "Happiness comes from within.", category: "Life" }
 ];
 
-// Wrap initialization so DOM elements exist
 document.addEventListener("DOMContentLoaded", () => {
-  // Select DOM elements (now safe)
   const quoteDisplay = document.getElementById("quoteDisplay");
   const newQuoteButton = document.getElementById("newQuote");
   const formContainer = document.getElementById("formContainer");
 
-  // Defensive checks
-  if (!quoteDisplay || !newQuoteButton || !formContainer) {
-    console.error("Required DOM elements not found. Check your HTML IDs.");
-    return;
-  }
-
-  // REQUIRED FUNCTION 1 — showRandomQuote()
+  // REQUIRED FUNCTION — displayRandomQuote / showRandomQuote
   function showRandomQuote() {
-    if (!quotes.length) {
-      quoteDisplay.innerHTML = "No quotes available.";
-      return;
-    }
     const randomIndex = Math.floor(Math.random() * quotes.length);
-    const selected = quotes[randomIndex];
-    quoteDisplay.innerHTML = `"${selected.text}" — <b>${selected.category}</b>`;
+    const selectedQuote = quotes[randomIndex];
+
+    quoteDisplay.textContent =
+      `"${selectedQuote.text}" — ${selectedQuote.category}`;
   }
 
-  // REQUIRED FUNCTION 2 — createAddQuoteForm()
+  // REQUIRED FUNCTION — createAddQuoteForm
   function createAddQuoteForm() {
-    formContainer.innerHTML = `
-      <h2>Add New Quote</h2>
-      <input id="newQuoteText" type="text" placeholder="Enter a new quote"><br><br>
-      <input id="newQuoteCategory" type="text" placeholder="Enter quote category"><br><br>
-      <button id="addQuoteBtn">Add Quote</button>
-    `;
+    // Clear container
+    formContainer.innerHTML = "";
 
-    // Attach listener to the newly created button
-    const addBtn = document.getElementById("addQuoteBtn");
-    if (addBtn) addBtn.addEventListener("click", addQuote);
+    const heading = document.createElement("h2");
+    heading.textContent = "Add New Quote";
+
+    const quoteInput = document.createElement("input");
+    quoteInput.id = "newQuoteText";
+    quoteInput.placeholder = "Enter a new quote";
+
+    const categoryInput = document.createElement("input");
+    categoryInput.id = "newQuoteCategory";
+    categoryInput.placeholder = "Enter quote category";
+
+    const addButton = document.createElement("button");
+    addButton.textContent = "Add Quote";
+
+    addButton.addEventListener("click", addQuote);
+
+    // Append elements
+    formContainer.appendChild(heading);
+    formContainer.appendChild(quoteInput);
+    formContainer.appendChild(document.createElement("br"));
+    formContainer.appendChild(document.createElement("br"));
+    formContainer.appendChild(categoryInput);
+    formContainer.appendChild(document.createElement("br"));
+    formContainer.appendChild(document.createElement("br"));
+    formContainer.appendChild(addButton);
   }
 
-  // REQUIRED FUNCTION 3 — addQuote()
+  // REQUIRED FUNCTION — addQuote
   function addQuote() {
-    const newTextEl = document.getElementById("newQuoteText");
-    const newCategoryEl = document.getElementById("newQuoteCategory");
+    const textInput = document.getElementById("newQuoteText");
+    const categoryInput = document.getElementById("newQuoteCategory");
 
-    if (!newTextEl || !newCategoryEl) {
-      alert("Form inputs not found.");
+    const text = textInput.value.trim();
+    const category = categoryInput.value.trim();
+
+    if (text === "" || category === "") {
+      alert("Please fill in both fields");
       return;
     }
 
-    const newText = newTextEl.value.trim();
-    const newCategory = newCategoryEl.value.trim();
+    quotes.push({ text, category });
 
-    if (newText === "" || newCategory === "") {
-      alert("Please fill in both fields.");
-      return;
-    }
+    textInput.value = "";
+    categoryInput.value = "";
 
-    quotes.push({ text: newText, category: newCategory });
-
-    // Clear inputs
-    newTextEl.value = "";
-    newCategoryEl.value = "";
-
-    alert("New quote added!");
-    // Optionally show the new quote immediately:
-    showRandomQuote();
+    alert("Quote added successfully!");
   }
 
-  // Hook up event for "Show New Quote" button
+  // Event listener
   newQuoteButton.addEventListener("click", showRandomQuote);
 
-  // Initialize page
+  // Initialize
   showRandomQuote();
   createAddQuoteForm();
 
-  // Expose functions to global scope if your checker expects them by name
-  // (some graders look for global function names)
-  //window.showRandomQuote = showRandomQuote;
-  //window.createAddQuoteForm = createAddQuoteForm;
-  //window.addQuote = addQuote;
+  window.showRandomQuote = showRandomQuote;
+  window.createAddQuoteForm = createAddQuoteForm;
+  window.addQuote = addQuote;
 });
