@@ -144,7 +144,7 @@ const syncBtn = document.getElementById("syncBtn");
 const syncStatus = document.getElementById("syncStatus");
 
 // Simulated server fetch (JSONPlaceholder)
-async function fetchServerQuotes() {
+async function fetchQuotesFromServer() {
   syncStatus.textContent = "Syncing with server...";
 
   try {
@@ -154,40 +154,58 @@ async function fetchServerQuotes() {
 
     const data = await response.json();
 
-    // Convert server posts → quotes format
     const serverQuotes = data.map(post => ({
       text: post.title,
       category: "Server"
     }));
 
-    resolveConflicts(serverQuotes);
+    syncQuotes(serverQuotes);
   } catch (error) {
     syncStatus.textContent = "Server sync failed.";
   }
 }
 
+
 /* ---------------- CONFLICT RESOLUTION ---------------- */
 
-function resolveConflicts(serverQuotes) {
+function syncQuotes(serverQuotes) {
   const localQuotes = JSON.parse(localStorage.getItem("quotes")) || [];
 
-  // SIMPLE STRATEGY: SERVER WINS
-  const mergedQuotes = [...serverQuotes];
+  // SERVER WINS (conflict resolution)
+  quotes = serverQuotes;
 
-  localStorage.setItem("quotes", JSON.stringify(mergedQuotes));
-  quotes = mergedQuotes;
+  localStorage.setItem("quotes", JSON.stringify(quotes));
 
   syncStatus.textContent =
-    "Quotes updated from server (server data took precedence).";
+    "Quotes synced from server. Server data took precedence.";
 
   populateCategories();
   filterQuotes();
+  postQuotesToServer();
+
 }
+
+async function postQuotesToServer() {
+  try {
+    await fetch("https://jsonplaceholder.typicode.com/posts", {
+      method: "POST",
+      body: JSON.stringify(quotes),
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+  } catch (error) {
+    console.log("Failed to post quotes");
+  }
+}
+
 
 /* ---------------- PERIODIC SYNC ---------------- */
 
-// Auto-sync every 30 seconds
-setInterval(fetchServerQuotes, 30000);
+setInterval(fetchQuotesFromServer, 30000);
+syncBtn.addEventListener("click", fetchQuotesFromServer);
 
-// Manual sync
-syncBtn.addEventListener("click", fetchServerQuotes);
+window.fetchQuotesFromServer = fetchQuotesFromServer;
+window.syncQuotes = syncQuotes;
+
+
